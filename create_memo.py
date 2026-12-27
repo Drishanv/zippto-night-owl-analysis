@@ -1,0 +1,17 @@
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer
+from reportlab.lib.styles import getSampleStyleSheet,ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+pdfmetrics.registerFont(TTFont('DejaVu','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+pdfmetrics.registerFont(TTFont('DejaVu-Bold','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
+pdfmetrics.registerFontFamily('DejaVu',normal='DejaVu',bold='DejaVu-Bold',italic='DejaVu',boldItalic='DejaVu-Bold')
+from pathlib import Path
+P=Path(__file__).parent
+s=getSampleStyleSheet();
+for _st in s.byName.values():
+    if hasattr(_st,'fontName'): _st.fontName='DejaVu'
+s.add(ParagraphStyle(name='MemoTitle',parent=s['Title'],fontSize=18,leading=21,spaceAfter=12)); s.add(ParagraphStyle(name='MemoBody',parent=s['BodyText'],fontSize=10,leading=14,spaceAfter=8))
+story=[Paragraph('CFO Decision Memo — Zippto Night Owl',s['MemoTitle']),Paragraph('<b>To:</b> CFO and Growth leadership<br/><b>Subject:</b> Midnight–4 AM delivery economics and free-delivery experiment<br/><b>Decision:</b> Do not scale blanket free night delivery yet.',s['MemoBody']),Paragraph('<b>Recommendation</b><br/>Maintain a controlled night service footprint and run a targeted four-week optimisation pilot. Test narrower free-delivery eligibility, basket thresholds, batching and operational cost reductions before any expansion.',s['MemoBody']),Paragraph('<b>Evidence 1 — Night unit economics are negative.</b><br/>Fully-loaded contribution is <b>₹-21.52 per night order</b>, compared with <b>₹97.17 per day order</b>. This includes rider cost by hour, ₹7 packaging and ₹2,300 per enabled store-night. Hyderabad is weakest at ₹-52.14/night order, followed by Gurugram at ₹-50.65.',s['MemoBody']),Paragraph('<b>Evidence 2 — Free delivery lifts frequency, not conversion.</b><br/>Night orders per assigned user are 0.7467 in free delivery vs 0.6501 in control: <b>+14.85%</b> (95% CI for absolute difference 0.0670–0.1262; p<0.001). Night conversion is 21.53% vs 21.18%, a non-significant difference (p=0.384).',s['MemoBody']),Paragraph('<b>Evidence 3 — Subsidy worsens margin and lift fades.</b><br/>Free-delivery contribution is ₹-32.93/night order vs ₹-8.29 in control, while AOV is nearly unchanged (₹475.54 vs ₹474.54). Weekly frequency lift declines from about 36.6% in launch week to approximately 0% in the final observed week.',s['MemoBody']),Paragraph('<b>Risks and caveats</b><br/>Only eight post-launch weeks are available; novelty decay is descriptive, not proof of long-term habit. AOV and margin order-level comparisons are descriptive; customer-level inference is used for key experiment outcomes. City randomisation mix is balanced (chi-square p=0.492). Fixed store cost allocation can influence city-level comparisons.',s['MemoBody']),Paragraph('<b>Next actions</b><br/>1. Stop blanket free delivery; test targeted eligibility and capped subsidies.<br/>2. Prioritise Hyderabad and Gurugram for rider/store cost redesign and service-area/time-window pruning.<br/>3. Track user-level incremental frequency, contribution per assigned user and repeat behaviour for four more weeks.<br/>4. Expand only if incremental contribution turns positive after all fixed and variable costs.',s['MemoBody'])]
+SimpleDocTemplate(str(P/'CFO_memo.pdf'),pagesize=A4,rightMargin=19*mm,leftMargin=19*mm,topMargin=18*mm,bottomMargin=18*mm).build(story)
